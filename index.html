@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Little Lift</title>
+    <style>
+      :root {
+        --sky-top: #fff1c8;
+        --sky-mid: #ffd8b8;
+        --sky-bottom: #f8b9c6;
+        --card: rgba(255, 252, 247, 0.8);
+        --ink: #4c3555;
+        --soft-ink: #7c5c79;
+        --accent: #ff8e72;
+        --accent-2: #f6c964;
+        --accent-3: #ffa9b8;
+        --white: #fffdf8;
+        --shadow: rgba(124, 67, 98, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: var(--ink);
+        font-family: "Avenir Next", "Trebuchet MS", "Gill Sans", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.8), transparent 32%),
+          radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.55), transparent 20%),
+          linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bottom) 100%);
+      }
+
+      .sky-doodle {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .cloud,
+      .spark {
+        position: absolute;
+        opacity: 0.5;
+        animation: drift linear infinite;
+      }
+
+      .cloud {
+        width: 150px;
+        height: 55px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.42);
+        filter: blur(1px);
+      }
+
+      .cloud::before,
+      .cloud::after {
+        content: "";
+        position: absolute;
+        background: inherit;
+        border-radius: 50%;
+      }
+
+      .cloud::before {
+        width: 62px;
+        height: 62px;
+        left: 18px;
+        top: -18px;
+      }
+
+      .cloud::after {
+        width: 78px;
+        height: 78px;
+        right: 16px;
+        top: -28px;
+      }
+
+      .spark {
+        font-size: 22px;
+      }
+
+      .shell {
+        width: min(92vw, 920px);
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: 1.15fr 0.95fr;
+        align-items: center;
+        padding: 1.2rem;
+      }
+
+      .panel {
+        position: relative;
+        border-radius: 32px;
+        padding: 1.5rem;
+        background: var(--card);
+        backdrop-filter: blur(12px);
+        box-shadow:
+          0 18px 40px var(--shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      }
+
+      .hero {
+        min-height: 620px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.4rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        color: var(--soft-ink);
+      }
+
+      h1 {
+        margin: 0;
+        max-width: 10ch;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.8rem, 6vw, 4.8rem);
+        line-height: 0.9;
+        font-weight: 700;
+      }
+
+      .lede {
+        max-width: 34ch;
+        margin: 0.9rem 0 0;
+        font-size: 1.05rem;
+        line-height: 1.5;
+        color: var(--soft-ink);
+      }
+
+      .blob-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 280px;
+        margin: 0.5rem 0;
+      }
+
+      .blob-glow {
+        position: absolute;
+        width: 280px;
+        height: 140px;
+        border-radius: 50%;
+        background: rgba(255, 170, 146, 0.35);
+        filter: blur(18px);
+        transform: translateY(85px);
+      }
+
+      .blob {
+        position: relative;
+        width: 230px;
+        height: 205px;
+        border-radius: 47% 53% 43% 57% / 55% 43% 57% 45%;
+        background:
+          radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.65), transparent 24%),
+          linear-gradient(145deg, #ffd17f 0%, #ffad7f 42%, #ff8fa7 100%);
+        box-shadow:
+          inset -14px -20px 24px rgba(207, 91, 105, 0.2),
+          0 20px 30px rgba(200, 103, 91, 0.22);
+        animation: bob 4.6s ease-in-out infinite;
+        transition: transform 180ms ease;
+      }
+
+      .face {
+        position: absolute;
+        inset: 0;
+      }
+
+      .eye {
+        position: absolute;
+        top: 82px;
+        width: 16px;
+        height: 24px;
+        border-radius: 50%;
+        background: #4f3656;
+        transform-origin: center 60%;
+        animation: blink 5.8s infinite;
+      }
+
+      .eye.left {
+        left: 73px;
+      }
+
+      .eye.right {
+        right: 73px;
+      }
+
+      .mouth {
+        position: absolute;
+        left: 50%;
+        bottom: 60px;
+        width: 52px;
+        height: 26px;
+        border: 4px solid #4f3656;
+        border-top: 0;
+        border-radius: 0 0 45px 45px;
+        transform: translateX(-50%);
+      }
+
+      .cheek {
+        position: absolute;
+        top: 118px;
+        width: 28px;
+        height: 16px;
+        border-radius: 50%;
+        background: rgba(255, 126, 160, 0.38);
+        filter: blur(1px);
+      }
+
+      .cheek.left {
+        left: 48px;
+      }
+
+      .cheek.right {
+        right: 48px;
+      }
+
+      .message-card {
+        position: relative;
+        min-height: 160px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.2rem;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.66);
+      }
+
+      .message-label {
+        margin: 0;
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--soft-ink);
+      }
+
+      .message {
+        margin: 0.8rem 0;
+        font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+        line-height: 1.35;
+      }
+
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 0.9rem 1.15rem;
+        font: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          transform 140ms ease,
+          box-shadow 140ms ease,
+          background 140ms ease;
+        box-shadow: 0 10px 18px rgba(126, 76, 83, 0.12);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 20px rgba(126, 76, 83, 0.16);
+      }
+
+      button:active {
+        transform: translateY(1px) scale(0.99);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, #ffd77d, #ffad85);
+      }
+
+      .secondary {
+        background: linear-gradient(135deg, #ffeef2, #ffd5df);
+      }
+
+      .ghost {
+        background: rgba(255, 255, 255, 0.75);
+      }
+
+      .stack {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .mini-panel {
+        border-radius: 26px;
+        padding: 1.2rem;
+        background: rgba(255, 250, 246, 0.72);
+      }
+
+      .mini-title {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .mini-copy {
+        margin: 0.45rem 0 0;
+        line-height: 1.45;
+        color: var(--soft-ink);
+      }
+
+      .breather {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .orb-wrap {
+        display: grid;
+        place-items: center;
+        width: 96px;
+        height: 96px;
+      }
+
+      .orb {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), transparent 28%),
+          linear-gradient(145deg, #ffd46d, #ff8da3);
+        animation: breathe 8s ease-in-out infinite;
+        box-shadow: 0 12px 24px rgba(225, 122, 129, 0.25);
+      }
+
+      .breath-word {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      .stars {
+        display: flex;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+      }
+
+      .star-chip {
+        padding: 0.42rem 0.72rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.76);
+        font-size: 0.92rem;
+      }
+
+      .confetti {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        font-size: 1.4rem;
+        pointer-events: none;
+        animation: pop 950ms ease forwards;
+      }
+
+      footer {
+        margin-top: 0.7rem;
+        font-size: 0.9rem;
+        color: var(--soft-ink);
+      }
+
+      @keyframes bob {
+        0%, 100% {
+          transform: translateY(0px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(1.5deg);
+        }
+      }
+
+      @keyframes blink {
+        0%, 45%, 47%, 100% {
+          transform: scaleY(1);
+        }
+        46% {
+          transform: scaleY(0.08);
+        }
+      }
+
+      @keyframes breathe {
+        0%, 100% {
+          transform: scale(0.88);
+        }
+        40% {
+          transform: scale(1.18);
+        }
+        60% {
+          transform: scale(1.1);
+        }
+      }
+
+      @keyframes drift {
+        from {
+          transform: translateX(-12vw);
+        }
+        to {
+          transform: translateX(112vw);
+        }
+      }
+
+      @keyframes pop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.3);
+        }
+        18% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3);
+        }
+      }
+
+      @media (max-width: 860px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+        }
+      }
+
+      @media (max-width: 580px) {
+        body {
+          overflow: auto;
+        }
+
+        .shell {
+          width: 100%;
+          padding: 1rem;
+        }
+
+        .panel {
+          padding: 1.1rem;
+          border-radius: 24px;
+        }
+
+        .blob {
+          width: 200px;
+          height: 180px;
+        }
+
+        .eye.left {
+          left: 62px;
+        }
+
+        .eye.right {
+          right: 62px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky-doodle" aria-hidden="true">
+      <div class="cloud" style="top: 10%; animation-duration: 26s;"></div>
+      <div class="cloud" style="top: 21%; animation-duration: 36s; animation-delay: -9s;"></div>
+      <div class="cloud" style="top: 73%; animation-duration: 31s; animation-delay: -18s;"></div>
+      <div class="spark" style="left: 12%; top: 18%; animation-duration: 18s;">✦</div>
+      <div class="spark" style="left: 70%; top: 14%; animation-duration: 23s;">✦</div>
+      <div class="spark" style="left: 78%; top: 70%; animation-duration: 19s;">✿</div>
+    </div>
+
+    <main class="shell">
+      <section class="panel hero">
+        <div>
+          <p class="eyebrow">Pocket comfort station</p>
+          <h1>Here is a tiny brighter corner.</h1>
+          <p class="lede">
+            Nothing huge. Just a soft little page with a friendly blob, a slow breath,
+            and one manageable next thing at a time.
+          </p>
+        </div>
+
+        <div class="blob-stage">
+          <div class="blob-glow"></div>
+          <div class="blob" id="blob" aria-label="smiling blob friend">
+            <div class="face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="cheek left"></span>
+              <span class="cheek right"></span>
+              <span class="mouth"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="message-card">
+          <div>
+            <p class="message-label">Little note</p>
+            <p class="message" id="message">
+              You do not need to solve everything at once. A softer next five minutes counts.
+            </p>
+          </div>
+          <div class="buttons">
+            <button class="primary" id="pet-btn">Pet the blob</button>
+            <button class="secondary" id="win-btn">Tiny win</button>
+            <button class="ghost" id="shuffle-btn">Another note</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stack">
+        <div class="panel mini-panel">
+          <div class="breather">
+            <div class="orb-wrap">
+              <div class="orb" aria-hidden="true"></div>
+            </div>
+            <div>
+              <p class="mini-title">Breathing cue</p>
+              <p class="mini-copy">
+                Match the orb if you want. No need to be perfect.
+                <span class="breath-word" id="breath-word">inhale</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mini-panel">
+          <p class="mini-title">Tiny victories jar</p>
+          <p class="mini-copy" id="jar-copy">
+            Press "Tiny win" for a gentle, realistic thing you can finish in under two minutes.
+          </p>
+          <div class="stars" id="wins">
+            <span class="star-chip">drink some water</span>
+            <span class="star-chip">unclench your jaw</span>
+            <span class="star-chip">drop your shoulders</span>
+          </div>
+        </div>
+
+        <div class="panel mini-panel">
+          <p class="mini-title">Small reminder</p>
+          <p class="mini-copy">
+            Relief does not have to be dramatic to be real. Sometimes it is just a pause,
+            a sip of water, and a page that smiles back.
+          </p>
+          <footer>Open this file in a browser whenever you need a softer tab.</footer>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const messageEl = document.getElementById("message");
+      const breathWordEl = document.getElementById("breath-word");
+      const jarCopyEl = document.getElementById("jar-copy");
+      const winsEl = document.getElementById("wins");
+      const blobEl = document.getElementById("blob");
+
+      const notes = [
+        "You are allowed to be a person before you are a machine for getting things done.",
+        "A low-energy day still counts as a day you made it through.",
+        "If all you do next is make the next ten minutes kinder, that is real progress.",
+        "You can be unfinished and still deserving of tenderness.",
+        "Rest is not a reward you earn after becoming invincible.",
+        "This feeling is present. It is not permanent.",
+        "You are not behind in being human.",
+      ];
+
+      const tinyWins = [
+        "Put both feet on the floor for one full breath.",
+        "Take three slow sips of water.",
+        "Open a window or look at the farthest thing you can see.",
+        "Stretch your hands like you mean it.",
+        "Delete one annoying notification.",
+        "Stand up and shake out your shoulders.",
+        "Name one thing that is okay right now.",
+        "Put one dish away. Just one.",
+        "Switch to a less tense song or to silence.",
+        "Text one person a single heart or hello.",
+      ];
+
+      const winChips = [
+        "one breath done",
+        "tiny reset",
+        "still here",
+        "small kindness",
+        "soft restart",
+        "good enough",
+      ];
+
+      function pickRandom(list, currentText = "") {
+        if (list.length === 1) return list[0];
+        let next = currentText;
+        while (next === currentText) {
+          next = list[Math.floor(Math.random() * list.length)];
+        }
+        return next;
+      }
+
+      function setNote() {
+        messageEl.textContent = pickRandom(notes, messageEl.textContent);
+      }
+
+      function setTinyWin() {
+        const nextWin = pickRandom(tinyWins, jarCopyEl.textContent);
+        jarCopyEl.textContent = nextWin;
+
+        const chip = document.createElement("span");
+        chip.className = "star-chip";
+        chip.textContent = pickRandom(winChips);
+        winsEl.prepend(chip);
+
+        if (winsEl.children.length > 6) {
+          winsEl.removeChild(winsEl.lastElementChild);
+        }
+      }
+
+      function sprinkle() {
+        const icons = ["✦", "♥", "✿", "★"];
+
+        for (let i = 0; i < 8; i += 1) {
+          const spark = document.createElement("span");
+          spark.className = "confetti";
+          spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+          spark.style.setProperty("--x", `${Math.random() * 180 - 90}px`);
+          spark.style.setProperty("--y", `${Math.random() * 180 - 110}px`);
+          spark.style.color = ["#ff8e72", "#ff7ea0", "#f0b541", "#ffffff"][i % 4];
+          blobEl.parentElement.appendChild(spark);
+          setTimeout(() => spark.remove(), 950);
+        }
+      }
+
+      function petBlob() {
+        blobEl.animate(
+          [
+            { transform: "translateY(0px) scale(1) rotate(-1deg)" },
+            { transform: "translateY(-8px) scale(1.05) rotate(2deg)" },
+            { transform: "translateY(0px) scale(1) rotate(-1deg)" },
+          ],
+          {
+            duration: 240,
+            easing: "ease-out",
+          }
+        );
+        messageEl.textContent = "The blob appreciates you. It thinks you are doing a surprisingly solid job.";
+        sprinkle();
+      }
+
+      document.getElementById("pet-btn").addEventListener("click", petBlob);
+      document.getElementById("win-btn").addEventListener("click", setTinyWin);
+      document.getElementById("shuffle-btn").addEventListener("click", setNote);
+      blobEl.addEventListener("click", petBlob);
+
+      const breathCycle = ["inhale", "hold", "exhale", "rest"];
+      let breathIndex = 0;
+
+      setInterval(() => {
+        breathIndex = (breathIndex + 1) % breathCycle.length;
+        breathWordEl.textContent = breathCycle[breathIndex];
+      }, 2000);
+    </script>
+  </body>
+</html>
